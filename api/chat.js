@@ -1,12 +1,26 @@
+const ALLOWED_ORIGINS = [
+  'https://seko-can.com',
+  'https://www.seko-can.com',
+  'https://seko-can-data.vercel.app'
+];
+
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = req.headers.origin;
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { prompt } = req.body;
+  const { prompt } = req.body || {};
+  if (typeof prompt !== 'string' || prompt.length === 0 || prompt.length > 4000) {
+    return res.status(400).json({ error: 'promptは1〜4000文字の文字列で指定してください' });
+  }
+
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) return res.status(500).json({ error: 'APIキーが未設定です' });
