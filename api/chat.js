@@ -1,6 +1,7 @@
 const ALLOWED_ORIGINS = [
   'https://seko-can.com',
   'https://www.seko-can.com',
+  'https://1ken.seko-can.com',
   'https://seko-can-data.vercel.app'
 ];
 
